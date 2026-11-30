@@ -200,6 +200,7 @@ export default function Admin() {
                       <strong>{p.nombre}</strong>
                       <span>{p.categoria} · {formatoPrecio(p.precio)} · {fotos.length} foto{fotos.length === 1 ? '' : 's'}</span>
                       {p.activo === false && <span className="adm-chip">De baja</span>}
+                      {p.activo !== false && p.destacado && <span className="adm-chip adm-chip--oferta">★ Destacado</span>}
                       {p.activo !== false && tieneOferta(p) && <span className="adm-chip adm-chip--oferta">Oferta -{p.descuento}% · {formatoPrecio(precioFinal(p))}</span>}
                       {p.activo !== false && fotos.length === 0 && <span className="adm-chip adm-chip--alerta">No se ve: falta foto</span>}
                     </div>
@@ -316,6 +317,10 @@ function Editor({ inicial, original, productos, categorias, nuevas, setNuevas, o
         <label className="adm-interruptor">
           <input type="checkbox" checked={b.activo !== false} onChange={(e) => cambiar('activo', e.target.checked)} />
           {b.activo !== false ? 'Activo (se ve en la tienda)' : 'De baja (oculto)'}
+        </label>
+        <label className="adm-interruptor">
+          <input type="checkbox" checked={b.destacado === true} onChange={(e) => cambiar('destacado', e.target.checked)} />
+          ★ Destacado (aparece primero)
         </label>
       </div>
 

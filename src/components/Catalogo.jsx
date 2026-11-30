@@ -11,7 +11,7 @@ export default function Catalogo({ productos, moneda, carrito, agregar }) {
   const visibles = productos.filter((p) =>
     (categoria === 'Todo' || p.categoria === categoria) &&
     `${p.nombre} ${p.descripcion} ${p.material}`.toLowerCase().includes(busqueda.toLowerCase())
-  );
+  ).sort((a, b) => (b.destacado === true) - (a.destacado === true)); // destacados primero
 
   return (
     <section id="catalogo" className="seccion contenedor">
@@ -36,10 +36,10 @@ export default function Catalogo({ productos, moneda, carrito, agregar }) {
 
       <div className="grilla-productos">
         {visibles.map((p) => (
-          <article key={p.id} className="producto">
+          <article key={p.id} className={p.destacado ? 'producto producto--destacado' : 'producto'}>
             <div className="producto__foto">
               <FotosProducto fotos={fotosDe(p)} nombre={p.nombre} clave={p.id} />
-              <span className="producto__cat">{p.categoria}</span>
+              <span className="producto__cat">{p.destacado ? '★ Destacado' : p.categoria}</span>
               {p.precioLista && <span className="producto__oferta">-{p.descuento}%</span>}
             </div>
             <div className="producto__info">

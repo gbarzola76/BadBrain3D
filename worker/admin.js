@@ -190,6 +190,7 @@ function limpiarProducto(p, fotosDisponibles) {
     imagenes,
     colores,
     descripcion: texto(p.descripcion, 1500, 'descripción'),
+    destacado: p.destacado === true,
     activo: p.activo !== false
   };
   const e = p.envio || {};
@@ -201,7 +202,8 @@ function limpiarProducto(p, fotosDisponibles) {
   };
   if (Object.values(envio).some((v) => v != null)) limpio.envio = envio;
   if (limpio.descuento == null) delete limpio.descuento;
-  const orden = ['id', 'nombre', 'categoria', 'material', 'medida', 'precio', 'descuento', 'imagenes', 'colores', 'descripcion', 'envio', 'activo'];
+  if (!limpio.destacado) delete limpio.destacado;
+  const orden = ['id', 'nombre', 'categoria', 'material', 'medida', 'precio', 'descuento', 'imagenes', 'colores', 'descripcion', 'envio', 'destacado', 'activo'];
   return Object.fromEntries(orden.filter((k) => k in limpio).map((k) => [k, limpio[k]]));
 }
 
