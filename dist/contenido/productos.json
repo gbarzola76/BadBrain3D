@@ -405,5 +405,25 @@
     "descripcion": "El chop más temible de La Bombonera. Un muñeco con cara de pocos amigos, piluso azul y oro y campera de hincha, con vaso interior de aluminio de 750 ml para tu fernet, tu birra o tu gaseosa. Mide 30 cm de alto y está impreso en 3D a todo color. El regalo ideal para el bostero de la familia, y para tenerlo en la mesa cuando juega Boca. Lavar a mano con agua tibia (no apto lavavajillas).",
     "destacado": true,
     "activo": true
+  },
+  {
+    "id": "trio-macetas-espiral",
+    "nombre": "Trío de macetas espiral con bandeja",
+    "categoria": "Hogar",
+    "material": "PLA",
+    "medida": "Macetas de 8 × 7 cm · bandeja de 24 cm",
+    "precio": 22500,
+    "imagenes": [
+      "macetas2.jpg",
+      "macetas1.jpg",
+      "macetas4.jpg",
+      "macetas3.jpg"
+    ],
+    "colores": [
+      "Blanco",
+      "Marrón"
+    ],
+    "descripcion": "Tres macetas con textura en espiral que juega con la luz, sobre su propia bandeja a juego. Perfectas para suculentas y cactus en el escritorio, la mesa del living o el baño. Impresas en 3D en el color que elijas: blanco para un toque nórdico, o marrón para algo más cálido. Cada maceta mide 8 cm de diámetro y 7 cm de alto, ideal para plantas chicas, y la bandeja mide 24 × 8 cm. Incluye las 3 macetas y la bandeja; las plantas no están incluidas.",
+    "activo": true
   }
 ]
