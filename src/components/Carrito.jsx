@@ -71,7 +71,7 @@ export default function Carrito({ abierto, cerrar, items, sitio, cambiarCantidad
                   <div className="carrito__foto"><Imagen src={fotosDe(i)[0]} alt={i.nombre} clave={i.id} /></div>
                   <div className="carrito__datos">
                     <strong>{i.nombre}</strong>
-                    <span>{formatoPrecio(i.precio, sitio.moneda)}</span>
+                    <span>{formatoPrecio(i.precio, sitio.moneda)}{i.minimo > 1 ? ` c/u · mínimo ${i.minimo}` : ''}</span>
                     <div className="cantidad">
                       <button onClick={() => cambiarCantidad(i.id, -1)} aria-label={`Quitar uno de ${i.nombre}`} tabIndex={abierto ? 0 : -1}><Icono nombre="menos" tam={16} /></button>
                       <span>{i.cantidad}</span>

@@ -29,7 +29,7 @@ const slug = (t) =>
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
 
 const vacio = () => ({
-  id: '', nombre: '', categoria: '', material: 'PLA', medida: '', precio: '', descuento: '',
+  id: '', nombre: '', categoria: '', material: 'PLA', medida: '', precio: '', descuento: '', minimo: '',
   imagenes: [], colores: [], descripcion: '', envio: { largo: '', ancho: '', alto: '', peso: '' }, activo: true
 });
 
@@ -126,6 +126,7 @@ export default function Admin() {
     b.envio = { largo: '', ancho: '', alto: '', peso: '', ...(b.envio || {}) };
     b.precio = b.precio ?? '';
     b.descuento = b.descuento ?? '';
+    b.minimo = b.minimo ?? '';
     setEditando({ borrador: b, original: p || null });
     setAviso(null);
     window.scrollTo(0, 0);
@@ -292,7 +293,8 @@ function Editor({ inicial, original, productos, categorias, nuevas, setNuevas, o
       categoria: b.categoria.trim(),
       colores: coloresTexto.split(',').map((c) => c.trim()).filter(Boolean),
       precio: b.precio === '' ? null : Number(b.precio),
-      descuento: b.descuento === '' || Number(b.descuento) === 0 ? null : Number(b.descuento)
+      descuento: b.descuento === '' || Number(b.descuento) === 0 ? null : Number(b.descuento),
+      minimo: b.minimo === '' || Number(b.minimo) <= 1 ? null : Number(b.minimo)
     };
     if (!original) {
       let id = slug(final.nombre) || 'producto';
@@ -362,6 +364,9 @@ function Editor({ inicial, original, productos, categorias, nuevas, setNuevas, o
           <input type="number" inputMode="numeric" min="0" max="90" step="1" value={b.descuento} onChange={(e) => cambiar('descuento', e.target.value)} placeholder="Ej: 10" />
           {b.precio !== '' && b.descuento !== '' && Number(b.descuento) >= 1 && Number(b.descuento) <= 90 &&
             <small>Queda en {formatoPrecio(precioFinal({ precio: Number(b.precio), descuento: Number(b.descuento) }))}</small>}
+        </label>
+        <label>Pedido mínimo (unidades) <small>vacío = sin mínimo</small>
+          <input type="number" inputMode="numeric" min="0" max="500" step="1" value={b.minimo} onChange={(e) => cambiar('minimo', e.target.value)} placeholder="Ej: 15" />
         </label>
         <label>Material
           <input value={b.material} onChange={(e) => cambiar('material', e.target.value)} list="adm-materiales" maxLength={30} />

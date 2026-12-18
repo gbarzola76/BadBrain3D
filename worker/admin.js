@@ -187,6 +187,7 @@ function limpiarProducto(p, fotosDisponibles) {
     medida: texto(p.medida, 80, 'medida'),
     precio: numero(p.precio, 'precio', { max: 1e8, entero: true }),
     descuento: numero(p.descuento, 'descuento', { min: 1, max: 90, entero: true }),
+    minimo: numero(p.minimo, 'pedido mínimo', { min: 1, max: 500, entero: true }),
     imagenes,
     colores,
     descripcion: texto(p.descripcion, 1500, 'descripción'),
@@ -202,8 +203,9 @@ function limpiarProducto(p, fotosDisponibles) {
   };
   if (Object.values(envio).some((v) => v != null)) limpio.envio = envio;
   if (limpio.descuento == null) delete limpio.descuento;
+  if (!(limpio.minimo > 1)) delete limpio.minimo;
   if (!limpio.destacado) delete limpio.destacado;
-  const orden = ['id', 'nombre', 'categoria', 'material', 'medida', 'precio', 'descuento', 'imagenes', 'colores', 'descripcion', 'envio', 'destacado', 'activo'];
+  const orden = ['id', 'nombre', 'categoria', 'material', 'medida', 'precio', 'descuento', 'minimo', 'imagenes', 'colores', 'descripcion', 'envio', 'destacado', 'activo'];
   return Object.fromEntries(orden.filter((k) => k in limpio).map((k) => [k, limpio[k]]));
 }
 

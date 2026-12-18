@@ -66,8 +66,11 @@ async function crearPago(request, env, url) {
   for (const linea of lineas) {
     const p = porId.get(String(linea?.id));
     const cantidad = Math.floor(Number(linea?.cantidad));
-    if (!p || p.activo === false || !(cantidad >= 1 && cantidad <= 99)) {
+    if (!p || p.activo === false || !(cantidad >= 1 && cantidad <= 999)) {
       return responder({ error: 'Hay un producto que ya no está en el catálogo. Recargá la página.' }, 400);
+    }
+    if (Number.isInteger(p.minimo) && cantidad < p.minimo) {
+      return responder({ error: `"${p.nombre}" tiene un pedido mínimo de ${p.minimo} unidades.` }, 400);
     }
     if (!esPositivo(p.precio)) {
       return responder({ error: `"${p.nombre}" no tiene precio fijo: consultalo por WhatsApp.` }, 400);

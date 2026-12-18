@@ -149,6 +149,9 @@ p { margin: 0; }
 .producto__spec { font-size: 13px; color: var(--texto-suave); }
 .producto__pie { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 14px; }
 .precio { font-family: var(--fuente-titulos); font-weight: 700; font-size: 21px; }
+.producto__minimo { font-size: 13px; font-weight: 600; color: var(--acento); margin: 0; }
+.precio__cu { font-size: 14px; font-weight: 500; color: var(--texto-suave); }
+
 /* Destacados */
 .producto--destacado { border: 2px solid var(--acento); box-shadow: 0 8px 28px rgba(255, 106, 43, .18); }
 .producto--destacado .producto__cat { background: var(--oscuro); color: #fff; }

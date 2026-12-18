@@ -46,10 +46,11 @@ export default function Catalogo({ productos, moneda, carrito, agregar }) {
               <h3>{p.nombre}</h3>
               <p className="producto__desc">{p.descripcion}</p>
               <p className="producto__spec">{p.material} · {p.medida}</p>
+              {p.minimo > 1 && <p className="producto__minimo">Pedido mínimo: {p.minimo} unidades</p>}
               <div className="producto__pie">
                 <span className="precio">
                   {p.precioLista && <s className="precio__antes">{formatoPrecio(p.precioLista, moneda)}</s>}
-                  {formatoPrecio(p.precio, moneda)}
+                  {formatoPrecio(p.precio, moneda)}{p.minimo > 1 && p.precio ? <small className="precio__cu"> c/u</small> : null}
                 </span>
                 <button className="boton boton--acento boton--chico" onClick={() => agregar(p.id)}>
                   {carrito[p.id] ? <><Icono nombre="check" tam={16} /> {carrito[p.id]} en pedido</> : 'Agregar'}

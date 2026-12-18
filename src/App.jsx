@@ -77,9 +77,12 @@ export default function App() {
 
   const cambiarCantidad = (id, delta) =>
     setCarrito((c) => {
-      const nueva = (c[id] || 0) + delta;
+      // Productos con pedido mínimo: se agregan de a "minimo" y por debajo se quitan.
+      const minimo = productos.find((p) => p.id === id)?.minimo || 1;
+      const actual = c[id] || 0;
+      const nueva = actual === 0 && delta > 0 ? Math.max(minimo, delta) : actual + delta;
       const copia = { ...c };
-      if (nueva <= 0) delete copia[id]; else copia[id] = nueva;
+      if (nueva < minimo || nueva <= 0) delete copia[id]; else copia[id] = nueva;
       return copia;
     });
 
