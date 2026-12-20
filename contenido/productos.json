@@ -441,9 +441,11 @@
       "llaveros-medida4.jpg"
     ],
     "colores": [
-      "Multicolor, según tu diseño"
+      "Multicolor",
+      "según tu diseño"
     ],
     "descripcion": "Tu escudo, tu nombre, tu llavero. Diseñamos e imprimimos llaveros multicolor con relieve para equipos de fútbol, grupos de amigos, empresas o eventos. En las fotos, un pedido real para \"Irresponsables\": dos modelos (chop y pelota) con la cinta con el nombre y la estrella dorada. Miden unos 6 × 6,5 cm. Mandanos tu idea o tu logo y te pasamos el diseño antes de imprimir. Pedido mínimo: 15 unidades.",
+    "destacado": true,
     "activo": true
   }
 ]
