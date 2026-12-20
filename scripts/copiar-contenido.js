@@ -12,7 +12,7 @@ const destino = path.join(raiz, 'public', 'contenido');
 let errores = 0;
 const avisos = [];
 
-for (const nombre of ['sitio.json', 'productos.json', 'muestrario.json']) {
+for (const nombre of ['sitio.json', 'productos.json', 'muestrario.json', 'categorias.json']) {
   let datos;
   try {
     datos = JSON.parse(readFileSync(path.join(origen, nombre), 'utf8'));

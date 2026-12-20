@@ -2,11 +2,16 @@
 // - Ingreso con contraseña (secreto ADMIN_PASSWORD en Cloudflare). La sesión es una cookie firmada.
 // - Los cambios se guardan como un commit en GitHub (secreto GITHUB_TOKEN). Cloudflare ve el commit,
 //   vuelve a armar la web y en 1–2 minutos la tienda muestra lo nuevo.
+// - Pedidos, calculadora y contraseña cambiada: base D1 (ver privado.js), nunca en GitHub.
 // Ninguna clave se guarda en el código.
+
+import { ErrorAdmin, rutaPrivada, leerAuth, claveCorrecta } from './privado.js';
 
 const COOKIE = 'bb_admin';
 const DURACION_SESION = 30 * 24 * 3600; // 30 días
 const RUTA_PRODUCTOS = 'contenido/productos.json';
+const RUTA_SITIO = 'contenido/sitio.json';
+const RUTA_CATEGORIAS = 'contenido/categorias.json';
 const CARPETA_FOTOS = 'contenido/imagenes';
 const NOMBRE_FOTO = /^[a-z0-9][a-z0-9._-]{0,90}\.(jpe?g|png|webp)$/i;
 const MAX_FOTO_BYTES = 5 * 1024 * 1024;
@@ -17,9 +22,6 @@ const json = (datos, status = 200, extra = {}) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra }
   });
 
-class ErrorAdmin extends Error {
-  constructor(mensaje, status = 400) { super(mensaje); this.status = status; }
-}
 
 export async function atenderAdmin(request, env, url) {
   const ruta = url.pathname.replace(/^\/api\/admin/, '') || '/';
@@ -34,6 +36,8 @@ export async function atenderAdmin(request, env, url) {
     if (request.method !== 'GET' && request.headers.get('x-admin') !== '1') throw new ErrorAdmin('Pedido inválido.', 403);
 
     if (ruta === '/sesion' && request.method === 'GET') return json({ ok: true });
+    const privado = await rutaPrivada(request, env, ruta);
+    if (privado) return json(privado);
     if (!env.GITHUB_TOKEN) throw new ErrorAdmin('Falta configurar el permiso de GitHub (GITHUB_TOKEN) en Cloudflare.', 503);
     const gh = github(env);
 
@@ -47,6 +51,9 @@ export async function atenderAdmin(request, env, url) {
       return await gh.fotoCruda(`${CARPETA_FOTOS}/${nombre}`);
     }
     if (ruta === '/guardar' && request.method === 'POST') return await guardar(request, gh);
+    if (ruta === '/sitio' && request.method === 'GET') return json(await leerSitio(gh));
+    if (ruta === '/ajustes' && request.method === 'POST') return await guardarAjustes(request, gh);
+    if (ruta === '/categorias' && request.method === 'POST') return await guardarCategorias(request, gh);
 
     throw new ErrorAdmin('No encontrado.', 404);
   } catch (err) {
@@ -58,8 +65,9 @@ export async function atenderAdmin(request, env, url) {
 
 // ---------- Sesión ----------
 
-async function clave(env) {
-  return crypto.subtle.importKey('raw', new TextEncoder().encode(`badbrain-admin:${env.ADMIN_PASSWORD}`),
+// La firma depende de la contraseña vigente: al cambiarla se cierran todas las sesiones.
+async function clave(env, auth) {
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(`badbrain-admin:${auth?.hash || env.ADMIN_PASSWORD}`),
     { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 }
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -72,14 +80,13 @@ function cookie(valor, maxAge, url) {
 
 async function login(request, env, url) {
   const { password } = await request.json().catch(() => ({}));
-  const a = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(password ?? ''))));
-  const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(env.ADMIN_PASSWORD)));
-  if (!crypto.subtle.timingSafeEqual(a, b)) {
+  const auth = await leerAuth(env);
+  if (!(await claveCorrecta(env, password, auth))) {
     await new Promise((r) => setTimeout(r, 1000)); // frena los intentos por fuerza bruta
     throw new ErrorAdmin('Contraseña incorrecta.', 401);
   }
   const vence = Math.floor(Date.now() / 1000) + DURACION_SESION;
-  const firma = hex(await crypto.subtle.sign('HMAC', await clave(env), new TextEncoder().encode(String(vence))));
+  const firma = hex(await crypto.subtle.sign('HMAC', await clave(env, auth), new TextEncoder().encode(String(vence))));
   return json({ ok: true }, 200, { 'set-cookie': cookie(`${vence}.${firma}`, DURACION_SESION, url) });
 }
 
@@ -87,7 +94,7 @@ async function sesionValida(request, env) {
   const valor = (request.headers.get('cookie') || '').split(/;\s*/).find((c) => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
   const [vence, firma] = (valor || '').split('.');
   if (!vence || !firma || !/^\d+$/.test(vence) || Number(vence) < Date.now() / 1000) return false;
-  return crypto.subtle.verify('HMAC', await clave(env), desdeHex(firma), new TextEncoder().encode(vence));
+  return crypto.subtle.verify('HMAC', await clave(env, await leerAuth(env)), desdeHex(firma), new TextEncoder().encode(vence));
 }
 
 // ---------- GitHub ----------
@@ -252,4 +259,89 @@ async function guardar(request, gh) {
   const commit = await gh.commit(mensaje, cambios);
   const nuevo = await gh.leerArchivo(RUTA_PRODUCTOS);
   return json({ ok: true, commit, productos, version: nuevo.sha });
+}
+
+// ---------- Ajustes de la tienda (sitio.json) ----------
+
+async function leerCategorias(gh, productos) {
+  let lista = [];
+  let version = null;
+  try {
+    const a = await gh.leerArchivo(RUTA_CATEGORIAS);
+    lista = JSON.parse(a.texto);
+    version = a.sha;
+  } catch (err) {
+    if (!(err instanceof ErrorAdmin)) throw err; // si todavía no existe, se arma con las de los productos
+  }
+  const usadas = [...new Set(productos.map((p) => p.categoria).filter(Boolean))];
+  for (const c of usadas) if (!lista.includes(c)) lista.push(c);
+  return { categorias: lista, versionCategorias: version };
+}
+
+async function leerSitio(gh) {
+  const [sitio, productos] = await Promise.all([gh.leerArchivo(RUTA_SITIO), gh.leerArchivo(RUTA_PRODUCTOS)]);
+  const prods = JSON.parse(productos.texto);
+  return { sitio: JSON.parse(sitio.texto), versionSitio: sitio.sha, versionProductos: productos.sha, ...(await leerCategorias(gh, prods)) };
+}
+
+async function guardarAjustes(request, gh) {
+  const d = await request.json().catch(() => null);
+  if (!d || typeof d.campos !== 'object') throw new ErrorAdmin('Pedido inválido.');
+  const actual = await gh.leerArchivo(RUTA_SITIO);
+  if (d.version !== actual.sha) throw new ErrorAdmin('Los ajustes cambiaron desde otro lado. Recargá la página y volvé a intentar.', 409);
+  const c = d.campos;
+  const sitio = JSON.parse(actual.texto);
+  const whatsapp = texto(c.whatsapp, 20, 'WhatsApp').replace(/[\s+()-]/g, '');
+  if (whatsapp && !/^\d{8,15}$/.test(whatsapp)) throw new ErrorAdmin('El WhatsApp tiene que ser solo números con código de país, ej.: 5491122334455.');
+  const email = texto(c.email, 120, 'email');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ErrorAdmin('El email no es válido.');
+  const instagram = texto(c.instagram, 30, 'Instagram').replace(/^@/, '');
+  if (instagram && !/^[A-Za-z0-9._]+$/.test(instagram)) throw new ErrorAdmin('El usuario de Instagram solo puede tener letras, números, puntos y guiones bajos.');
+
+  sitio.marca = texto(c.marca, 60, 'nombre de la tienda', true);
+  sitio.eslogan = texto(c.eslogan, 120, 'eslogan');
+  sitio.contacto = { ...(sitio.contacto || {}), whatsapp, email, instagram, ciudad: texto(c.ciudad, 60, 'ciudad') };
+  sitio.hero = { ...(sitio.hero || {}), titulo: texto(c.heroTitulo, 120, 'título de portada'), texto: texto(c.heroTexto, 400, 'texto de portada') };
+  sitio.muestrario = { ...(sitio.muestrario || {}), titulo: texto(c.muestrarioTitulo, 80, 'título del muestrario'), texto: texto(c.muestrarioTexto, 400, 'texto del muestrario') };
+  if (sitio.seo) sitio.seo.titulo = texto(c.seoTitulo, 120, 'título para Google') || sitio.seo.titulo;
+  if (sitio.seo) sitio.seo.descripcion = texto(c.seoDescripcion, 300, 'descripción para Google') || sitio.seo.descripcion;
+
+  await gh.commit('Admin: ajustes de la tienda', [{ path: RUTA_SITIO, texto: JSON.stringify(sitio, null, 2) + '\n' }]);
+  return json({ ok: true, ...(await leerSitio(gh)) });
+}
+
+// ---------- Categorías (orden de los filtros de la tienda) ----------
+
+async function guardarCategorias(request, gh) {
+  const d = await request.json().catch(() => null);
+  if (!d || !Array.isArray(d.categorias)) throw new ErrorAdmin('Pedido inválido.');
+  const archivoProductos = await gh.leerArchivo(RUTA_PRODUCTOS);
+  if (d.versionProductos !== archivoProductos.sha) throw new ErrorAdmin('Los productos cambiaron desde otro lado. Recargá la página y volvé a intentar.', 409);
+  let productos = JSON.parse(archivoProductos.texto);
+
+  const categorias = d.categorias.map((c) => texto(c, 40, 'categoría', true));
+  if (categorias.length > 40) throw new ErrorAdmin('Demasiadas categorías.');
+  const claves = categorias.map((c) => c.toLowerCase());
+  if (new Set(claves).size !== claves.length) throw new ErrorAdmin('Hay dos categorías con el mismo nombre.');
+
+  // Renombres: { "nombre viejo": "nombre nuevo" } → se cambia también en los productos
+  const renombres = d.renombres && typeof d.renombres === 'object' ? d.renombres : {};
+  let cambiaronProductos = false;
+  for (const [viejo, nuevo] of Object.entries(renombres)) {
+    if (!categorias.includes(nuevo)) continue;
+    productos = productos.map((p) => {
+      if (p.categoria !== viejo) return p;
+      cambiaronProductos = true;
+      return { ...p, categoria: nuevo };
+    });
+  }
+  const sinCategoria = productos.filter((p) => !categorias.includes(p.categoria));
+  if (sinCategoria.length) {
+    throw new ErrorAdmin(`No se puede borrar "${sinCategoria[0].categoria}": la usan ${sinCategoria.length} producto(s), por ejemplo "${sinCategoria[0].nombre}". Primero cambiales la categoría.`);
+  }
+
+  const cambios = [{ path: RUTA_CATEGORIAS, texto: JSON.stringify(categorias, null, 2) + '\n' }];
+  if (cambiaronProductos) cambios.push({ path: RUTA_PRODUCTOS, texto: JSON.stringify(productos, null, 2) + '\n' });
+  await gh.commit('Admin: categorías', cambios);
+  return json({ ok: true, productos, ...(await leerSitio(gh)) });
 }

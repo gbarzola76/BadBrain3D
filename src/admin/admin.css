@@ -81,3 +81,87 @@
 /* Título arriba del campo, con aire, y resaltado prolijo al escribir */
 .adm-login label { display: grid; gap: 8px; font-weight: 600; }
 .adm input:focus-visible, .adm select:focus-visible, .adm textarea:focus-visible { outline: 2px solid var(--acento, #ff6a2b); outline-offset: 1px; border-color: var(--acento, #ff6a2b); }
+
+/* ---------- Pestañas ---------- */
+.adm-pestanas { position: sticky; top: 48px; z-index: 4; display: flex; gap: 4px; overflow-x: auto; padding: 8px 16px 0; background: var(--a-texto); scrollbar-width: none; }
+.adm-pestana { flex: none; font: inherit; font-weight: 600; font-size: 15px; padding: 9px 14px; border: 0; border-radius: 10px 10px 0 0; background: transparent; color: #c9c9c4; cursor: pointer; }
+.adm-pestana--activa { background: var(--a-fondo); color: var(--a-texto); }
+.adm-nota, .adm-resumen { color: var(--a-suave); font-size: 14px; margin: 0 0 12px; }
+.adm-campos--3 { grid-template-columns: repeat(3, 1fr); }
+.adm-campos h2 { margin: 0; }
+.adm-campo-solo { display: grid; gap: 6px; font-weight: 600; font-size: 14px; margin-top: 14px; }
+.adm-boton--wa { background: #25d366; border-color: #25d366; color: #fff; }
+.adm-acciones select { width: auto; }
+.adm-acciones--izq { justify-content: flex-start; }
+
+/* ---------- Pedidos ---------- */
+.adm-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.adm-stat { font: inherit; text-align: left; display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--a-borde); background: #fff; color: var(--a-texto); }
+button.adm-stat { cursor: pointer; }
+.adm-stat span { color: var(--a-suave); font-size: 13px; }
+.adm-stat strong { font-size: 22px; }
+.adm-stat--activo { border-color: var(--acento, #ff6a2b); box-shadow: 0 0 0 2px var(--acento, #ff6a2b) inset; }
+.adm-fecha { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--a-suave); }
+.adm-fecha input { width: auto; }
+.adm-pedido { border-left: 5px solid #c9c9c4; }
+.adm-pedido--pendiente { border-left-color: #f4b400; }
+.adm-pedido--produccion { border-left-color: #3b82f6; }
+.adm-pedido--listo { border-left-color: #8b5cf6; }
+.adm-pedido--entregado { border-left-color: #22a35a; }
+.adm-pedido--cancelado { border-left-color: #b42318; opacity: .65; }
+.adm-pedido__items { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--a-texto) !important; }
+.adm-pedido__plata { display: grid; text-align: right; gap: 2px; }
+.adm-debe { color: #b42318 !important; font-weight: 600; }
+.adm-pagado { color: #1f7a3e !important; font-weight: 600; }
+.adm-atrasado { color: #b42318; font-weight: 600; }
+.adm-items { display: grid; gap: 8px; margin-bottom: 10px; }
+.adm-item { display: grid; grid-template-columns: 1fr 80px 120px 110px 44px; gap: 8px; align-items: center; }
+.adm-item--cabecera { font-size: 13px; color: var(--a-suave); font-weight: 600; }
+.adm-item__total { text-align: right; font-weight: 600; }
+.adm-item .adm-boton { padding: 10px 0; }
+.adm-totales { display: grid; gap: 4px; max-width: 320px; margin: 14px 0 0 auto; }
+.adm-totales > div { display: flex; justify-content: space-between; }
+.adm-totales__total { font-size: 19px; font-weight: 700; border-top: 2px solid var(--a-texto); padding-top: 6px; }
+
+/* ---------- Calculadora ---------- */
+.adm-calc { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; align-items: start; }
+.adm-sub { display: grid; gap: 8px; font-size: 14px; }
+.adm-fila-mat { display: grid; grid-template-columns: 1fr 140px 44px; gap: 8px; margin-bottom: 8px; }
+.adm-fila-imp { display: grid; grid-template-columns: 1fr 90px 130px 100px 44px; gap: 8px; margin-bottom: 8px; }
+.adm-fila-mat .adm-boton, .adm-fila-imp .adm-boton { padding: 10px 0; }
+.adm-resultado { position: sticky; top: 110px; }
+.adm-precio { display: grid; gap: 4px; padding: 14px; border-radius: 12px; background: var(--a-texto); color: #fff; margin-bottom: 12px; }
+.adm-precio span, .adm-precio small { color: #c9c9c4 !important; }
+.adm-precio strong { font-size: 34px; color: var(--acento, #ff6a2b); }
+.adm-desglose { width: 100%; border-collapse: collapse; font-size: 14px; }
+.adm-desglose td { padding: 6px 0; border-bottom: 1px solid var(--a-borde); }
+.adm-desglose td:last-child { text-align: right; white-space: nowrap; }
+.adm-desglose__total td { font-weight: 700; border-bottom: 0; }
+.adm-alternativas { font-size: 14px; color: var(--a-suave); display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.adm-alternativas span { color: var(--a-texto); font-weight: 600; }
+.adm-advertencia { background: #fff1c2; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+.adm-desplegar { margin: 16px 0 10px; }
+.adm-costos h2 { margin-top: 18px; }
+.adm-falta { border-color: #f4b400 !important; background: #fffbea !important; }
+
+/* ---------- Categorías y ajustes ---------- */
+.adm-cat input { flex: 1; }
+.adm-cat .adm-boton--peligro { margin-left: 0; }
+.adm-orden { display: flex; gap: 4px; }
+.adm-orden .adm-boton { padding: 8px 12px; }
+.adm-cat__cuenta { color: var(--a-suave); font-size: 14px; white-space: nowrap; }
+.adm-nueva-cat { margin-top: 12px; }
+.adm-clave { margin-top: 16px; }
+
+@media (max-width: 760px) {
+  .adm-stats { grid-template-columns: 1fr 1fr; }
+  .adm-calc { grid-template-columns: 1fr; }
+  .adm-resultado { position: static; }
+  .adm-campos--3 { grid-template-columns: 1fr 1fr; }
+  .adm-item { grid-template-columns: 1fr 64px 96px 38px; }
+  .adm-item--cabecera span:nth-child(4), .adm-item__total { display: none; }
+  .adm-fila-imp { grid-template-columns: 1fr 1fr; }
+  .adm-fila-imp input:first-child { grid-column: 1 / -1; }
+  .adm-pedido__plata { text-align: left; }
+  .adm-cat { flex-wrap: wrap; }
+}

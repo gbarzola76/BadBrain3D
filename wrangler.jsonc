@@ -6,6 +6,8 @@
 // - /admin: administración de productos. Secretos: ADMIN_PASSWORD (contraseña) y
 //   GITHUB_TOKEN (permiso para guardar en el repositorio). Los cambios se guardan en GitHub y
 //   Cloudflare vuelve a armar la web sola ("build" de abajo).
+// - Base de datos D1 "badbrain3d": pedidos, costos de la calculadora y la contraseña cambiada desde
+//   Ajustes. Son datos privados: no se guardan en GitHub. Tablas en migrations/.
 {
   "name": "tienda",
   "main": "worker/index.js",
@@ -21,5 +23,13 @@
     "GITHUB_REPO": "gbarzola76/BadBrain3D",
     "GITHUB_BRANCH": "main"
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "badbrain3d",
+      "database_id": "1a5ea1f0-d805-44a2-b34a-64f49d890bd3",
+      "migrations_dir": "migrations"
+    }
+  ],
   "observability": { "enabled": true }
 }

@@ -27,6 +27,7 @@ const MENSAJES_PAGO = {
 export default function App() {
   const [sitio, setSitio] = useState(null);
   const [productos, setProductos] = useState([]);
+  const [ordenCategorias, setOrdenCategorias] = useState([]);
   const [muestrario, setMuestrario] = useState([]);
   const [error, setError] = useState('');
   const [carrito, setCarrito] = useState(() => {
@@ -48,12 +49,13 @@ export default function App() {
     Promise.all([
       obtener('./contenido/sitio.json'),
       obtener('./contenido/productos.json'),
-      obtener('./contenido/muestrario.json')
+      obtener('./contenido/muestrario.json'),
+      obtener('./contenido/categorias.json').catch(() => [])
     ])
       // Solo se muestran los productos activos y los trabajos que tienen foto cargada.
-      .then(([s, p, m]) => {
+      .then(([s, p, m, cats]) => {
         const conFoto = (x) => typeof x.imagen === 'string' && x.imagen.trim() !== '';
-        setSitio(s); setProductos(p.filter(esVisible).map((x) => (tieneOferta(x) ? { ...x, precioLista: x.precio, precio: precioFinal(x) } : x))); setMuestrario(m.filter(conFoto));
+        setSitio(s); setOrdenCategorias(Array.isArray(cats) ? cats : []); setProductos(p.filter(esVisible).map((x) => (tieneOferta(x) ? { ...x, precioLista: x.precio, precio: precioFinal(x) } : x))); setMuestrario(m.filter(conFoto));
       })
       .catch((e) => setError(e.message));
   }, []);
@@ -116,7 +118,7 @@ export default function App() {
       <main>
         <Hero sitio={sitio} />
         <Beneficios items={sitio.beneficios} />
-        <Catalogo productos={productos} moneda={sitio.moneda} carrito={carrito}
+        <Catalogo productos={productos} ordenCategorias={ordenCategorias} moneda={sitio.moneda} carrito={carrito}
           agregar={(id) => cambiarCantidad(id, 1)} />
         <Muestrario trabajos={muestrario} textos={sitio.muestrario} />
         <ComoFunciona pasos={sitio.pasos} />

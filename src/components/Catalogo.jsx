@@ -3,11 +3,16 @@ import FotosProducto from './FotosProducto.jsx';
 import Icono from './Icono.jsx';
 import { formatoPrecio, fotosDe } from '../util.js';
 
-export default function Catalogo({ productos, moneda, carrito, agregar }) {
+export default function Catalogo({ productos, ordenCategorias = [], moneda, carrito, agregar }) {
   const [categoria, setCategoria] = useState('Todo');
   const [busqueda, setBusqueda] = useState('');
 
-  const categorias = useMemo(() => ['Todo', ...new Set(productos.map((p) => p.categoria))], [productos]);
+  // Las categorías siguen el orden elegido en el admin; las que no están en la lista van al final.
+  const categorias = useMemo(() => {
+    const usadas = [...new Set(productos.map((p) => p.categoria))];
+    const pos = (c) => { const i = ordenCategorias.indexOf(c); return i === -1 ? 999 : i; };
+    return ['Todo', ...usadas.sort((a, b) => pos(a) - pos(b))];
+  }, [productos, ordenCategorias]);
   const visibles = productos.filter((p) =>
     (categoria === 'Todo' || p.categoria === categoria) &&
     `${p.nombre} ${p.descripcion} ${p.material}`.toLowerCase().includes(busqueda.toLowerCase())

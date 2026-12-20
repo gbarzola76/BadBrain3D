@@ -1,28 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatoPrecio, fotosDe, tieneOferta, precioFinal } from '../util.js';
+import { API, pedir } from './api.js';
+import Pedidos from './Pedidos.jsx';
+import Calculadora from './Calculadora.jsx';
+import Categorias from './Categorias.jsx';
+import Ajustes from './Ajustes.jsx';
 import './admin.css';
 
-// Administración de productos: alta, baja, modificación y fotos.
-// Al guardar, el servidor hace un commit en GitHub y Cloudflare actualiza la tienda en 1–2 minutos.
+// Administración: productos, pedidos, calculadora de precios, categorías y ajustes.
+// Productos, categorías y ajustes se guardan como commit en GitHub y Cloudflare actualiza la tienda en 1–2 minutos.
+// Pedidos, costos de la calculadora y contraseña van a la base D1 (privados, al instante).
 
-const API = '/api/admin';
 const MATERIALES = ['PLA', 'PETG', 'TPU'];
 const FOTO_MAX_LADO = 1600;
-
-async function pedir(ruta, opciones = {}) {
-  const r = await fetch(API + ruta, {
-    credentials: 'same-origin',
-    ...opciones,
-    headers: { 'content-type': 'application/json', 'x-admin': '1', ...opciones.headers }
-  });
-  const datos = await r.json().catch(() => ({}));
-  if (!r.ok) {
-    const err = new Error(datos.error || `Error ${r.status}`);
-    err.status = r.status;
-    throw err;
-  }
-  return datos;
-}
+const PESTANAS = [['productos', 'Productos'], ['pedidos', 'Pedidos'], ['calculadora', 'Calculadora'], ['categorias', 'Categorías'], ['ajustes', 'Ajustes']];
 
 const slug = (t) =>
   String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -64,6 +55,9 @@ export default function Admin() {
   const [nuevas, setNuevas] = useState({}); // nombre → { base64, url }
   const [filtro, setFiltro] = useState('activos');
   const [busqueda, setBusqueda] = useState('');
+  const [pestana, setPestana] = useState(() => (PESTANAS.some(([k]) => k === window.location.hash.slice(1)) ? window.location.hash.slice(1) : 'productos'));
+  const [privado, setPrivado] = useState(null); // { pedidos, calc } | { error }
+  const [sitioDatos, setSitioDatos] = useState(null); // { sitio, versionSitio, categorias, versionProductos }
 
   useEffect(() => {
     document.title = 'Admin · Bad Brain 3D';
@@ -76,8 +70,12 @@ export default function Admin() {
   async function cargar() {
     try {
       await pedir('/sesion');
-      const d = await pedir('/productos');
-      setProductos(d.productos); setVersion(d.version); setEstado('listo');
+      const [d, priv, sit] = await Promise.all([
+        pedir('/productos'),
+        pedir('/privado').catch((err) => ({ error: err.message })),
+        pedir('/sitio').catch((err) => ({ error: err.message }))
+      ]);
+      setProductos(d.productos); setVersion(d.version); setPrivado(priv); setSitioDatos(sit); setEstado('listo');
     } catch (err) {
       if (err.status === 401) setEstado('login');
       else { setEstado('listo'); setAviso({ tipo: 'error', texto: err.message }); }
@@ -96,6 +94,10 @@ export default function Admin() {
         })
       });
       setProductos(d.productos); setVersion(d.version);
+      setSitioDatos((s) => (s && !s.error ? {
+        ...s, versionProductos: d.version,
+        categorias: [...s.categorias, ...[...new Set(d.productos.map((p) => p.categoria))].filter((c) => !s.categorias.includes(c))]
+      } : s));
       setAviso({ tipo: 'ok', texto: `Guardado ✓ La tienda se actualiza en 1 o 2 minutos.` });
       return true;
     } catch (err) {
@@ -113,14 +115,23 @@ export default function Admin() {
     setEstado('login'); setProductos([]);
   }
 
-  const categorias = useMemo(() => [...new Set(productos.map((p) => p.categoria).filter(Boolean))].sort(), [productos]);
+  const categorias = useMemo(() => {
+    const usadas = [...new Set(productos.map((p) => p.categoria).filter(Boolean))];
+    const lista = sitioDatos?.categorias || [];
+    return [...lista, ...usadas.filter((c) => !lista.includes(c)).sort()];
+  }, [productos, sitioDatos]);
+  const avisar = (texto, error = false) => { setAviso({ tipo: error ? 'error' : 'ok', texto }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  function irA(k) {
+    setPestana(k); setEditando(null); setAviso(null);
+    window.history.replaceState(null, '', k === 'productos' ? window.location.pathname : `#${k}`);
+  }
   const visibles = productos.filter((p) =>
     (filtro === 'todos' || (filtro === 'activos' ? p.activo !== false : p.activo === false)) &&
     `${p.nombre} ${p.categoria}`.toLowerCase().includes(busqueda.toLowerCase())
   );
 
-  function abrir(p) {
-    const b = p ? structuredClone(p) : vacio();
+  function abrir(p, datos = {}) {
+    const b = p ? structuredClone(p) : { ...vacio(), ...datos };
     b.imagenes = fotosDe(b);
     delete b.imagen;
     b.envio = { largo: '', ancho: '', alto: '', peso: '', ...(b.envio || {}) };
@@ -144,17 +155,39 @@ export default function Admin() {
   return (
     <div className="adm">
       <header className="adm-barra">
-        <strong>Bad Brain 3D · Productos</strong>
+        <strong>Bad Brain 3D · Admin</strong>
         <nav>
           <a href="./" target="_blank" rel="noreferrer">Ver tienda ↗</a>
           <button type="button" className="adm-enlace" onClick={salir}>Salir</button>
         </nav>
       </header>
 
+      <nav className="adm-pestanas" aria-label="Secciones">
+        {PESTANAS.map(([k, t]) => (
+          <button key={k} type="button" className={pestana === k ? 'adm-pestana adm-pestana--activa' : 'adm-pestana'}
+            aria-current={pestana === k ? 'page' : undefined} onClick={() => irA(k)}>{t}</button>
+        ))}
+      </nav>
+
       <main className="adm-cuerpo">
         {aviso && <div className={`adm-aviso adm-aviso--${aviso.tipo}`} role="status">{aviso.texto}</div>}
 
-        {editando ? (
+        {pestana === 'pedidos' && (privado?.error ? <div className="adm-aviso adm-aviso--error">{privado.error}</div> : privado &&
+          <Pedidos pedidos={privado.pedidos} setPedidos={(f) => setPrivado((x) => ({ ...x, pedidos: typeof f === 'function' ? f(x.pedidos) : f }))}
+            productos={productos} sitio={sitioDatos?.sitio} avisar={avisar} />)}
+
+        {pestana === 'calculadora' && (privado?.error ? <div className="adm-aviso adm-aviso--error">{privado.error}</div> : privado &&
+          <Calculadora calc={privado.calc} setCalc={(c) => setPrivado((x) => ({ ...x, calc: c }))} avisar={avisar}
+            alCrearProducto={({ nombre, precio }) => { irA('productos'); abrir(null, { nombre, precio }); }} />)}
+
+        {pestana === 'categorias' && (sitioDatos?.error ? <div className="adm-aviso adm-aviso--error">{sitioDatos.error}</div> : sitioDatos &&
+          <Categorias key={sitioDatos.versionProductos} sitioDatos={sitioDatos} productos={productos} avisar={avisar}
+            alGuardar={(d) => { setSitioDatos(d); setProductos(d.productos); setVersion(d.versionProductos); }} />)}
+
+        {pestana === 'ajustes' && (sitioDatos?.error ? <div className="adm-aviso adm-aviso--error">{sitioDatos.error}</div> : sitioDatos &&
+          <Ajustes key={sitioDatos.versionSitio} sitioDatos={sitioDatos} avisar={avisar} alGuardar={(d) => setSitioDatos(d)} />)}
+
+        {pestana !== 'productos' ? null : editando ? (
           <Editor
             key={editando.original?.id || 'nuevo'}
             inicial={editando.borrador}
