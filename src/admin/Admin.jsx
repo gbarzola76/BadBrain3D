@@ -55,6 +55,8 @@ export default function Admin() {
   const [nuevas, setNuevas] = useState({}); // nombre → { base64, url }
   const [filtro, setFiltro] = useState('activos');
   const [busqueda, setBusqueda] = useState('');
+  const [orden, setOrden] = useState(null); // ids en el orden que se está armando (modo "Ordenar"), o null
+  const [arrastrando, setArrastrando] = useState(null);
   const [pestana, setPestana] = useState(() => (PESTANAS.some(([k]) => k === window.location.hash.slice(1)) ? window.location.hash.slice(1) : 'productos'));
   const [privado, setPrivado] = useState(null); // { pedidos, calc } | { error }
   const [sitioDatos, setSitioDatos] = useState(null); // { sitio, versionSitio, categorias, versionProductos }
@@ -125,10 +127,37 @@ export default function Admin() {
     setPestana(k); setEditando(null); setAviso(null);
     window.history.replaceState(null, '', k === 'productos' ? window.location.pathname : `#${k}`);
   }
-  const visibles = productos.filter((p) =>
+  const porId = useMemo(() => Object.fromEntries(productos.map((p) => [p.id, p])), [productos]);
+  const enOrden = orden ? orden.map((id) => porId[id]).filter(Boolean) : productos;
+  const visibles = enOrden.filter((p) =>
     (filtro === 'todos' || (filtro === 'activos' ? p.activo !== false : p.activo === false)) &&
     `${p.nombre} ${p.categoria}`.toLowerCase().includes(busqueda.toLowerCase())
   );
+
+  // ---- Orden de los productos (el mismo en que se muestran en la tienda) ----
+  // Se mueve respecto de los productos que se ven en la lista (respeta el filtro y la búsqueda).
+  function moverA(id, destinoId, despues = false) {
+    setOrden((o) => {
+      const l = o.filter((x) => x !== id);
+      const i = l.indexOf(destinoId);
+      l.splice(despues ? i + 1 : i, 0, id);
+      return l;
+    });
+  }
+  function mover(id, paso) {
+    const ids = visibles.map((p) => p.id);
+    const i = ids.indexOf(id);
+    if (paso === -Infinity) return moverA(id, ids[0]);
+    if (paso === Infinity) return moverA(id, ids[ids.length - 1], true);
+    const j = i + paso;
+    if (j < 0 || j >= ids.length) return;
+    moverA(id, ids[j], paso > 0);
+  }
+  const ordenCambio = orden && orden.join() !== productos.map((p) => p.id).join();
+  async function guardarOrden() {
+    const ok = await guardar(orden.map((id) => porId[id]), 'cambiar el orden de los productos');
+    if (ok) setOrden(null);
+  }
 
   function abrir(p, datos = {}) {
     const b = p ? structuredClone(p) : { ...vacio(), ...datos };
@@ -221,14 +250,38 @@ export default function Admin() {
                 <option value="baja">Dados de baja</option>
                 <option value="todos">Todos</option>
               </select>
-              <button type="button" className="adm-boton adm-boton--primario" onClick={() => abrir(null)} disabled={ocupado}>+ Nuevo producto</button>
+              {!orden && <>
+                <button type="button" className="adm-boton" onClick={() => { setOrden(productos.map((p) => p.id)); setAviso(null); }} disabled={ocupado}>↕ Ordenar</button>
+                <button type="button" className="adm-boton adm-boton--primario" onClick={() => abrir(null)} disabled={ocupado}>+ Nuevo producto</button>
+              </>}
             </div>
 
+            {orden && (
+              <div className="adm-ordenando">
+                <p>Ordená los productos como querés que aparezcan en la tienda: con las flechas o arrastrándolos. Los <strong>★ destacados</strong> siempre se muestran primero.</p>
+                <div className="adm-acciones adm-acciones--izq">
+                  <button type="button" className="adm-boton adm-boton--primario" onClick={guardarOrden} disabled={ocupado || !ordenCambio}>{ocupado ? 'Guardando…' : 'Guardar orden'}</button>
+                  <button type="button" className="adm-boton" onClick={() => setOrden(null)} disabled={ocupado}>Cancelar</button>
+                </div>
+              </div>
+            )}
+
             <ul className="adm-lista">
-              {visibles.map((p) => {
+              {visibles.map((p, i) => {
                 const fotos = fotosDe(p);
                 return (
-                  <li key={p.id} className={p.activo === false ? 'adm-fila adm-fila--baja' : 'adm-fila'}>
+                  <li key={p.id}
+                    className={`adm-fila${p.activo === false ? ' adm-fila--baja' : ''}${orden ? ' adm-fila--orden' : ''}${arrastrando === p.id ? ' adm-fila--arrastrando' : ''}`}
+                    draggable={!!orden}
+                    onDragStart={orden ? (e) => { setArrastrando(p.id); e.dataTransfer.effectAllowed = 'move'; } : undefined}
+                    onDragOver={orden ? (e) => {
+                      e.preventDefault();
+                      if (!arrastrando || arrastrando === p.id) return;
+                      const r = e.currentTarget.getBoundingClientRect();
+                      moverA(arrastrando, p.id, e.clientY > r.top + r.height / 2);
+                    } : undefined}
+                    onDragEnd={() => setArrastrando(null)}>
+                    {orden && <span className="adm-posicion" title="Posición en la tienda">{orden.indexOf(p.id) + 1}</span>}
                     <div className="adm-mini">{fotos[0] ? <img src={`${API}/foto/${encodeURIComponent(fotos[0])}`} alt="" loading="lazy" /> : <span>Sin foto</span>}</div>
                     <div className="adm-datos">
                       <strong>{p.nombre}</strong>
@@ -238,12 +291,21 @@ export default function Admin() {
                       {p.activo !== false && tieneOferta(p) && <span className="adm-chip adm-chip--oferta">Oferta -{p.descuento}% · {formatoPrecio(precioFinal(p))}</span>}
                       {p.activo !== false && fotos.length === 0 && <span className="adm-chip adm-chip--alerta">No se ve: falta foto</span>}
                     </div>
+                    {orden ? (
+                    <div className="adm-acciones adm-flechas">
+                      <button type="button" className="adm-boton" onClick={() => mover(p.id, -Infinity)} disabled={i === 0} title="Al principio" aria-label={`Mover "${p.nombre}" al principio`}>⤒</button>
+                      <button type="button" className="adm-boton" onClick={() => mover(p.id, -1)} disabled={i === 0} title="Subir" aria-label={`Subir "${p.nombre}"`}>↑</button>
+                      <button type="button" className="adm-boton" onClick={() => mover(p.id, 1)} disabled={i === visibles.length - 1} title="Bajar" aria-label={`Bajar "${p.nombre}"`}>↓</button>
+                      <button type="button" className="adm-boton" onClick={() => mover(p.id, Infinity)} disabled={i === visibles.length - 1} title="Al final" aria-label={`Mover "${p.nombre}" al final`}>⤓</button>
+                    </div>
+                    ) : (
                     <div className="adm-acciones">
                       <button type="button" className="adm-boton" onClick={() => abrir(p)} disabled={ocupado}>Editar</button>
                       <button type="button" className="adm-boton" onClick={() => cambiarEstado(p)} disabled={ocupado}>
                         {p.activo === false ? 'Reactivar' : 'Dar de baja'}
                       </button>
                     </div>
+                    )}
                   </li>
                 );
               })}

@@ -165,3 +165,12 @@ button.adm-stat { cursor: pointer; }
   .adm-pedido__plata { text-align: left; }
   .adm-cat { flex-wrap: wrap; }
 }
+
+/* ---------- Ordenar productos ---------- */
+.adm-ordenando { background: #fff4ec; border: 1px solid #ffc9a8; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; position: sticky; top: 100px; z-index: 3; }
+.adm-ordenando p { margin: 0 0 10px; font-size: 14px; }
+.adm-fila--orden { cursor: grab; }
+.adm-fila--arrastrando { opacity: .4; border-style: dashed; }
+.adm-posicion { flex: none; width: 30px; text-align: center; font-weight: 700; color: var(--a-suave); }
+.adm-flechas .adm-boton { padding: 8px 12px; }
+@media (max-width: 640px) { .adm-flechas { width: auto; } .adm-flechas .adm-boton { flex: 0; } }
