@@ -1,5 +1,27 @@
 [
   {
+    "id": "llaveros-a-medida",
+    "nombre": "Llaveros a medida para equipos y grupos",
+    "categoria": "Regalos",
+    "material": "PLA",
+    "medida": "6 × 6,5 cm aprox.",
+    "precio": 3000,
+    "minimo": 15,
+    "imagenes": [
+      "llaveros-medida1.jpg",
+      "llaveros-medida2.jpg",
+      "llaveros-medida3.jpg",
+      "llaveros-medida4.jpg"
+    ],
+    "colores": [
+      "Multicolor",
+      "según tu diseño"
+    ],
+    "descripcion": "Tu escudo, tu nombre, tu llavero. Diseñamos e imprimimos llaveros multicolor con relieve para equipos de fútbol, grupos de amigos, empresas o eventos. En las fotos, un pedido real para \"Irresponsables\": dos modelos (chop y pelota) con la cinta con el nombre y la estrella dorada. Miden unos 6 × 6,5 cm. Mandanos tu idea o tu logo y te pasamos el diseño antes de imprimir. Pedido mínimo: 15 unidades.",
+    "destacado": true,
+    "activo": true
+  },
+  {
     "id": "maceta-geometrica",
     "nombre": "Conjunto de macetas geométricas",
     "categoria": "Hogar",
@@ -424,28 +446,6 @@
       "Marrón"
     ],
     "descripcion": "Tres macetas con textura en espiral que juega con la luz, sobre su propia bandeja a juego. Perfectas para suculentas y cactus en el escritorio, la mesa del living o el baño. Impresas en 3D en el color que elijas: blanco para un toque nórdico, o marrón para algo más cálido. Cada maceta mide 8 cm de diámetro y 7 cm de alto, ideal para plantas chicas, y la bandeja mide 24 × 8 cm. Incluye las 3 macetas y la bandeja; las plantas no están incluidas.",
-    "activo": true
-  },
-  {
-    "id": "llaveros-a-medida",
-    "nombre": "Llaveros a medida para equipos y grupos",
-    "categoria": "Regalos",
-    "material": "PLA",
-    "medida": "6 × 6,5 cm aprox.",
-    "precio": 3000,
-    "minimo": 15,
-    "imagenes": [
-      "llaveros-medida1.jpg",
-      "llaveros-medida2.jpg",
-      "llaveros-medida3.jpg",
-      "llaveros-medida4.jpg"
-    ],
-    "colores": [
-      "Multicolor",
-      "según tu diseño"
-    ],
-    "descripcion": "Tu escudo, tu nombre, tu llavero. Diseñamos e imprimimos llaveros multicolor con relieve para equipos de fútbol, grupos de amigos, empresas o eventos. En las fotos, un pedido real para \"Irresponsables\": dos modelos (chop y pelota) con la cinta con el nombre y la estrella dorada. Miden unos 6 × 6,5 cm. Mandanos tu idea o tu logo y te pasamos el diseño antes de imprimir. Pedido mínimo: 15 unidades.",
-    "destacado": true,
     "activo": true
   }
 ]
