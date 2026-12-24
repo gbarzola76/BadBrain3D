@@ -447,5 +447,25 @@
     ],
     "descripcion": "Tres macetas con textura en espiral que juega con la luz, sobre su propia bandeja a juego. Perfectas para suculentas y cactus en el escritorio, la mesa del living o el baño. Impresas en 3D en el color que elijas: blanco para un toque nórdico, o marrón para algo más cálido. Cada maceta mide 8 cm de diámetro y 7 cm de alto, ideal para plantas chicas, y la bandeja mide 24 × 8 cm. Incluye las 3 macetas y la bandeja; las plantas no están incluidas.",
     "activo": true
+  },
+  {
+    "id": "estrella-de-boca-para-la-punta-del-arbol",
+    "nombre": "Estrella de Boca para la punta del árbol",
+    "categoria": "Navidad",
+    "material": "PLA",
+    "medida": "19 x 18 cm aprox.",
+    "precio": 15000,
+    "imagenes": [
+      "estrella-de-boca-para-la-punta-del-arbol-my250ojj0.jpg",
+      "estrella-de-boca-para-la-punta-del-arbol-my2518ui0.jpg",
+      "estrella-de-boca-para-la-punta-del-arbol-my251rpz0.jpg",
+      "estrella-de-boca-para-la-punta-del-arbol-my25271o0.jpg"
+    ],
+    "colores": [
+      "Azul",
+      "Dorado"
+    ],
+    "descripcion": "La Navidad también es azul y oro. Estrella para la punta del arbolito con el escudo de Boca en relieve, impresa en 3D en azul y dorado. Tiene una base cónica que se encastra en la punta del árbol. Ideal para el bostero de la familia o para regalar en las Fiestas.",
+    "activo": false
   }
 ]
