@@ -1,5 +1,27 @@
 [
   {
+    "id": "llaveros-a-medida",
+    "nombre": "Llaveros a medida para equipos y grupos",
+    "categoria": "Regalos",
+    "material": "PLA",
+    "medida": "6 × 6,5 cm aprox.",
+    "precio": 3000,
+    "minimo": 15,
+    "imagenes": [
+      "llaveros-medida1.jpg",
+      "llaveros-medida2.jpg",
+      "llaveros-medida3.jpg",
+      "llaveros-medida4.jpg"
+    ],
+    "colores": [
+      "Multicolor",
+      "según tu diseño"
+    ],
+    "descripcion": "Tu escudo, tu nombre, tu llavero. Diseñamos e imprimimos llaveros multicolor con relieve para equipos de fútbol, grupos de amigos, empresas o eventos. En las fotos, un pedido real para \"Irresponsables\": dos modelos (chop y pelota) con la cinta con el nombre y la estrella dorada. Miden unos 6 × 6,5 cm. Mandanos tu idea o tu logo y te pasamos el diseño antes de imprimir. Pedido mínimo: 15 unidades.",
+    "destacado": true,
+    "activo": true
+  },
+  {
     "id": "maceta-geometrica",
     "nombre": "Conjunto de macetas geométricas",
     "categoria": "Hogar",
@@ -427,25 +449,22 @@
     "activo": true
   },
   {
-    "id": "llaveros-a-medida",
-    "nombre": "Llaveros a medida para equipos y grupos",
-    "categoria": "Regalos",
+    "id": "estrella-de-boca-para-la-punta-del-arbol",
+    "nombre": "Estrella de Boca para la punta del árbol",
+    "categoria": "Navidad",
     "material": "PLA",
-    "medida": "6 × 6,5 cm aprox.",
-    "precio": 3000,
-    "minimo": 15,
+    "medida": "19 × 18 cm la estrella; unos 22 cm de alto con el cono",
+    "precio": 15000,
     "imagenes": [
-      "llaveros-medida1.jpg",
-      "llaveros-medida2.jpg",
-      "llaveros-medida3.jpg",
-      "llaveros-medida4.jpg"
+      "estrella-de-boca-para-la-punta-del-arbol-limpia.jpg",
+      "estrella-de-boca-para-la-punta-del-arbol-my250ojj0.jpg",
+      "estrella-de-boca-para-la-punta-del-arbol-my25271o0.jpg"
     ],
     "colores": [
-      "Multicolor",
-      "según tu diseño"
+      "Azul",
+      "Dorado"
     ],
-    "descripcion": "Tu escudo, tu nombre, tu llavero. Diseñamos e imprimimos llaveros multicolor con relieve para equipos de fútbol, grupos de amigos, empresas o eventos. En las fotos, un pedido real para \"Irresponsables\": dos modelos (chop y pelota) con la cinta con el nombre y la estrella dorada. Miden unos 6 × 6,5 cm. Mandanos tu idea o tu logo y te pasamos el diseño antes de imprimir. Pedido mínimo: 15 unidades.",
-    "destacado": true,
+    "descripcion": "La Navidad también es azul y oro. Estrella para la punta del arbolito con el escudo de Boca en relieve, impresa en 3D en azul y dorado. Tiene una base cónica que se encastra en la punta del árbol. Ideal para el bostero de la familia o para regalar en las Fiestas.",
     "activo": true
   }
 ]
