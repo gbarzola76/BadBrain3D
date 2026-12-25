@@ -18,7 +18,6 @@
       "según tu diseño"
     ],
     "descripcion": "Tu escudo, tu nombre, tu llavero. Diseñamos e imprimimos llaveros multicolor con relieve para equipos de fútbol, grupos de amigos, empresas o eventos. En las fotos, un pedido real para \"Irresponsables\": dos modelos (chop y pelota) con la cinta con el nombre y la estrella dorada. Miden unos 6 × 6,5 cm. Mandanos tu idea o tu logo y te pasamos el diseño antes de imprimir. Pedido mínimo: 15 unidades.",
-    "destacado": true,
     "activo": true
   },
   {
@@ -425,7 +424,6 @@
       "Azul y oro"
     ],
     "descripcion": "El chop más temible de La Bombonera. Un muñeco con cara de pocos amigos, piluso azul y oro y campera de hincha, con vaso interior de aluminio de 750 ml para tu fernet, tu birra o tu gaseosa. Mide 30 cm de alto y está impreso en 3D a todo color. El regalo ideal para el bostero de la familia, y para tenerlo en la mesa cuando juega Boca. Lavar a mano con agua tibia (no apto lavavajillas).",
-    "destacado": true,
     "activo": true
   },
   {
@@ -465,6 +463,7 @@
       "Dorado"
     ],
     "descripcion": "La Navidad también es azul y oro. Estrella para la punta del arbolito con el escudo de Boca en relieve, impresa en 3D en azul y dorado. Tiene una base cónica que se encastra en la punta del árbol. Ideal para el bostero de la familia o para regalar en las Fiestas.",
+    "destacado": true,
     "activo": true
   }
 ]
