@@ -1,15 +1,15 @@
 [
   {
     "id": "soporte-joystick-ps5-vi",
-    "nombre": "Soporte para joystick PS5 \"VI\"",
+    "nombre": "Soporte para joystick PS5 GTA VI",
     "categoria": "Escritorio",
     "material": "PLA",
     "medida": "10 × 13 × 15 cm",
     "precio": 28000,
     "imagenes": [
       "soporte-joystick-vi-1.jpg",
-      "soporte-joystick-vi-2.jpg",
-      "soporte-joystick-vi-3.jpg"
+      "soporte-joystick-vi-3.jpg",
+      "soporte-joystick-vi-2.jpg"
     ],
     "colores": [
       "Negro",
