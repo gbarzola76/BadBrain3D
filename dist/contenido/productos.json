@@ -465,5 +465,26 @@
     "descripcion": "La Navidad también es azul y oro. Estrella para la punta del arbolito con el escudo de Boca en relieve, impresa en 3D en azul y dorado. Tiene una base cónica que se encastra en la punta del árbol. Ideal para el bostero de la familia o para regalar en las Fiestas.",
     "destacado": true,
     "activo": true
+  },
+  {
+    "id": "soporte-joystick-ps5-vi",
+    "nombre": "Soporte para joystick PS5 \"VI\"",
+    "categoria": "Escritorio",
+    "material": "PLA",
+    "medida": "10 × 13 × 15 cm",
+    "precio": 28000,
+    "imagenes": [
+      "soporte-joystick-vi-1.jpg",
+      "soporte-joystick-vi-2.jpg",
+      "soporte-joystick-vi-3.jpg"
+    ],
+    "colores": [
+      "Negro",
+      "Fucsia",
+      "Azul",
+      "Naranja"
+    ],
+    "descripcion": "Tu joystick, siempre a mano y en modo Vice. Soporte de escritorio para el control de PS5, impreso en 3D a varios colores, con palmeras y atardecer en relieve. Ideal para el setup gamer o para regalar. El joystick no está incluido.",
+    "activo": true
   }
 ]
