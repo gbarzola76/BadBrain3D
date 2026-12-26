@@ -54,7 +54,7 @@ export default function App() {
     ])
       // Solo se muestran los productos activos y los trabajos que tienen foto cargada.
       .then(([s, p, m, cats]) => {
-        const conFoto = (x) => typeof x.imagen === 'string' && x.imagen.trim() !== '';
+        const conFoto = (x) => x.activo !== false && typeof x.imagen === 'string' && x.imagen.trim() !== '';
         setSitio(s); setOrdenCategorias(Array.isArray(cats) ? cats : []); setProductos(p.filter(esVisible).map((x) => (tieneOferta(x) ? { ...x, precioLista: x.precio, precio: precioFinal(x) } : x))); setMuestrario(m.filter(conFoto));
       })
       .catch((e) => setError(e.message));
@@ -106,7 +106,7 @@ export default function App() {
 
   return (
     <>
-      <Header sitio={sitio} unidades={unidades} abrirCarrito={() => setCarritoAbierto(true)} />
+      <Header sitio={sitio} conMuestrario={muestrario.length > 0} unidades={unidades} abrirCarrito={() => setCarritoAbierto(true)} />
       {MENSAJES_PAGO[avisoPago] && (
         <div className={`aviso-pago aviso-pago--${avisoPago}`} role="status">
           <div className="contenedor aviso-pago__fila">
@@ -120,7 +120,7 @@ export default function App() {
         <Beneficios items={sitio.beneficios} />
         <Catalogo productos={productos} ordenCategorias={ordenCategorias} moneda={sitio.moneda} carrito={carrito}
           agregar={(id) => cambiarCantidad(id, 1)} />
-        <Muestrario trabajos={muestrario} textos={sitio.muestrario} />
+        {muestrario.length > 0 && <Muestrario trabajos={muestrario} textos={sitio.muestrario} />}
         <ComoFunciona pasos={sitio.pasos} />
         <Materiales materiales={sitio.materiales} />
         <Cotizar sitio={sitio} />

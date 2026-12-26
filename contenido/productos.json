@@ -252,7 +252,7 @@
       "alto": 12,
       "peso": 120
     },
-    "activo": true
+    "activo": false
   },
   {
     "id": "adorno-navideno-nombre",
@@ -277,7 +277,7 @@
       "alto": 3,
       "peso": 40
     },
-    "activo": true
+    "activo": false
   },
   {
     "id": "cortantes-navidenos",
@@ -301,7 +301,7 @@
       "alto": 5,
       "peso": 200
     },
-    "activo": true
+    "activo": false
   },
   {
     "id": "pesebre-navideno",
@@ -325,7 +325,7 @@
       "alto": 15,
       "peso": 400
     },
-    "activo": true
+    "activo": false
   },
   {
     "id": "estrella-arbol",
@@ -350,7 +350,7 @@
       "alto": 10,
       "peso": 120
     },
-    "activo": true
+    "activo": false
   },
   {
     "id": "arbolito-escritorio",
@@ -374,7 +374,7 @@
       "alto": 18,
       "peso": 150
     },
-    "activo": true
+    "activo": false
   },
   {
     "id": "copos-nieve",
@@ -398,7 +398,7 @@
       "alto": 3,
       "peso": 80
     },
-    "activo": true
+    "activo": false
   },
   {
     "id": "centro-mesa-navideno",
@@ -423,7 +423,7 @@
       "alto": 15,
       "peso": 300
     },
-    "activo": true
+    "activo": false
   },
   {
     "id": "cartel-feliz-navidad",
@@ -447,7 +447,7 @@
       "alto": 8,
       "peso": 120
     },
-    "activo": true
+    "activo": false
   },
   {
     "id": "chop-boca",

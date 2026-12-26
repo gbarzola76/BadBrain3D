@@ -12,7 +12,7 @@ const leer = (archivo) => JSON.parse(readFileSync(new URL(`../contenido/${archiv
 const esc = (t) =>
   String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-const conFoto = (x) => typeof x.imagen === 'string' && x.imagen.trim() !== '';
+const conFoto = (x) => x.activo !== false && typeof x.imagen === 'string' && x.imagen.trim() !== '';
 const fotosDe = (p) => (Array.isArray(p.imagenes) ? p.imagenes : p.imagen ? [p.imagen] : []).filter((f) => typeof f === 'string' && f.trim());
 const esVisible = (p) => p.activo !== false && fotosDe(p).length > 0;
 const precioFinal = (p) =>
@@ -109,9 +109,9 @@ function cuerpo({ sitio, productos, muestrario }) {
       <p>${esc(sitio.hero?.texto)}</p>
       <h2>Catálogo</h2>
       ${lista(productos, (p) => `<strong>${esc(p.nombre)}</strong>${tienePrecio(p) ? ` — ${esc(precioTexto(precioFinal(p), sitio.moneda))}` : ''} (${esc(p.material)}). ${esc(p.descripcion)}`)}
-      <h2>${esc(m.titulo || 'Muestrario')}</h2>
+      ${muestrario.length ? `<h2>${esc(m.titulo || 'Muestrario')}</h2>
       ${m.texto ? `<p>${esc(m.texto)}</p>` : ''}
-      ${lista(muestrario, (t) => `<strong>${esc(t.titulo)}</strong> (${esc(t.material)}). ${esc(t.descripcion)}`)}
+      ${lista(muestrario, (t) => `<strong>${esc(t.titulo)}</strong> (${esc(t.material)}). ${esc(t.descripcion)}`)}` : ''}
       <h2>Preguntas frecuentes</h2>
       ${lista(sitio.preguntas || [], (q) => `<strong>${esc(q.pregunta)}</strong> ${esc(q.respuesta)}`)}
     </div>`;

@@ -29,7 +29,7 @@ Todo lo editable está en la carpeta **`contenido/`**:
 - **Agregar un producto:** copiá un bloque `{ ... }` en `productos.json`, cambiale el `id` (único, sin espacios) y los datos. Las categorías de los filtros se crean solas.
 - **Fotos:** poné el archivo en `contenido/imagenes/` y escribí su nombre en `"imagen"`, por ejemplo `"imagen": "maceta.jpg"`. Si lo dejás vacío se muestra un dibujo de reemplazo.
 - **Precio "Consultar":** poné `"precio": null`.
-- **Muestrario:** `"alto": "alto"` hace la foto vertical; `"normal"` la deja horizontal.
+- **Muestrario:** `"alto": "alto"` hace la foto vertical; `"normal"` la deja horizontal. `"activo": false` oculta el trabajo; si no queda ninguno, se oculta la sección.
 - **Colores:** cambiá `colores.acento` en `sitio.json` y toda la página se adapta.
 - **WhatsApp:** número con código de país, sin `+` ni espacios (ej. `5491123456789`).
 

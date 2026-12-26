@@ -20,7 +20,7 @@ export function Logo({ marca, tam = 62 }) {
   );
 }
 
-export default function Header({ sitio, unidades, abrirCarrito }) {
+export default function Header({ sitio, conMuestrario, unidades, abrirCarrito }) {
   const [scroll, setScroll] = useState(false);
   const [menu, setMenu] = useState(false);
 
@@ -36,7 +36,7 @@ export default function Header({ sitio, unidades, abrirCarrito }) {
       <div className="contenedor header__fila">
         <Logo marca={sitio.marca} />
         <nav aria-label="Principal" className={`nav ${menu ? 'nav--abierto' : ''}`}>
-          {LINKS.map(([href, texto]) => (
+          {LINKS.filter(([href]) => conMuestrario || href !== '#muestrario').map(([href, texto]) => (
             <a key={href} href={href} onClick={() => setMenu(false)}>{texto}</a>
           ))}
         </nav>
